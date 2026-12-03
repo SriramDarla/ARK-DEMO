@@ -37,12 +37,16 @@ const read = () => (location.hash.slice(1) in ROUTES ? location.hash.slice(1) : 
 
 export default function App() {
   const [page, setPage] = useState(read)
+  const [visited, setVisited] = useState(() => [read()])
   useEffect(() => {
-    const f = () => setPage(read())
+    const f = () => {
+      const next = read()
+      setPage(next)
+      setVisited((prev) => (prev.includes(next) ? prev : [...prev, next]))
+    }
     addEventListener('hashchange', f)
     return () => removeEventListener('hashchange', f)
   }, [])
-  const Page = ROUTES[page]
   const go = (p) => {
     location.hash = p
   }
@@ -51,8 +55,15 @@ export default function App() {
       <VoiceProvider onNavigate={go}>
         <div className="shell">
           <Sidebar page={page} />
-          <main className="stage" key={page}>
-            <Page go={go} />
+          <main className="stage">
+            {visited.map((id) => {
+              const Page = ROUTES[id]
+              return (
+                <div key={id} style={{ display: id === page ? 'contents' : 'none' }}>
+                  <Page go={go} />
+                </div>
+              )
+            })}
           </main>
         </div>
       </VoiceProvider>

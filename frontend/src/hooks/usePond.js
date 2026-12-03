@@ -6,7 +6,7 @@ export default function usePond(ref) {
     const el = ref.current
     if (!el) return
     let tx = 0.5, ty = 0.5, x = 0.5, y = 0.5, raf
-    const move = (e) => { const r = el.getBoundingClientRect(); tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height }
+    const move = (e) => { const r = el.getBoundingClientRect(); if (!r.width || !r.height) return; tx = (e.clientX - r.left) / r.width; ty = (e.clientY - r.top) / r.height }
     const loop = () => {
       x += (tx - x) * 0.08; y += (ty - y) * 0.08
       el.style.setProperty('--mx', x * 100 + '%'); el.style.setProperty('--my', y * 100 + '%')
